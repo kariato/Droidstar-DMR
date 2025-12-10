@@ -172,13 +172,16 @@ function updateFullNameText() {
     property alias editIAXDTMF: _editIAXDTMF
     property alias dtmfsendbutton: _dtmfsendbutton
     property alias comboModule: _comboModule
-    property alias comboSlot: _comboSlot
-    property alias comboCC: _comboCC
+    property alias comboModule: _comboModule
+    //property alias comboSlot: _comboSlot
+    //property alias comboCC: _comboCC
     property alias dmrtgidEdit: _dmrtgidEdit
     property alias comboM17CAN: _comboM17CAN
-    property alias privateBox: _privateBox
+    property alias comboM17CAN: _comboM17CAN
+    //property alias privateBox: _privateBox
     property alias connectbutton: _connectbutton
-    property alias sliderMicGain: _slidermicGain
+    property alias connectbutton: _connectbutton
+    //property alias sliderMicGain: _slidermicGain
     property alias data1: _data1
     property alias data2: _data2
     property alias data3: _data3
@@ -191,98 +194,475 @@ function updateFullNameText() {
     property alias swtxBox: _swtxBox
     property alias swrxBox: _swrxBox
     property alias agcBox: _agcBox
-    property alias recentTgLabel: recentTgLabel
-    property alias recentTgidsComboBox: recentTgidsComboBox
     property alias lastHeard: lastHeard
     property alias firstRowData: firstRowData
     property alias secondRowData: secondRowData
    
-// UI Components
-Text {
-    id: recentTgLabel
-    text: qsTr("Recent TG")
-    color: "white"
-    font.pixelSize: parent.height / 40
-    x: 10
-    y: (parent.height / rows + 1) * 3 // Adjust y position to fit layout
-    width: parent.width / 4 // Adjust width to fit next to the ComboBox
-    height: parent.height / rows
-    verticalAlignment: Text.AlignVCenter
-    visible: true
-    
+    // Profile Selector
+    ComboBox {
+        id: mainProfileCombo
+        x: 5
+        y: 0
+        width: parent.width - 10
+        height: parent.height / rows
+        font.pixelSize: parent.height / 40
+        textRole: "name"
+        model: [] // Will be populated
+        currentIndex: -1
+        displayText: currentIndex === -1 ? "Select Profile..." : currentText
+        
+        contentItem: Text {
+            text: mainProfileCombo.displayText
+            font: mainProfileCombo.font
+            leftPadding: 10
+            verticalAlignment: Text.AlignVCenter
+            color: mainProfileCombo.enabled ? "white" : "darkgrey"
+        }
 
-}
+        onActivated: {
+            var profile = model[index]
+            console.log("Main: Loading profile: " + profile.name)
+            if(profile.callsign) droidstar.set_callsign(profile.callsign)
+            if(profile.dmrId) droidstar.set_dmrid(profile.dmrId)
+            if(profile.host) droidstar.set_host(profile.host)
+            if(profile.password) droidstar.set_bm_password(profile.password)
+            if(profile.essid) droidstar.set_essid(profile.essid)
+            droidstar.process_settings()
+        }
 
-ComboBox {
-    id: recentTgidsComboBox
-    x: recentTgLabel.x + recentTgLabel.width + 5 // Position next to recentTgLabel
-    y: recentTgLabel.y // Align vertically with recentTgLabel
-    width: (parent.width * 3 / 4) - 15 - 10 // Adjust width to fit in the remaining space
-    height: parent.height / rows
-    font.pixelSize: parent.height / 35
-    visible: true
-    model: recentTgidsModel
-    textRole: "modelData"
-
-contentItem: Text {
-        text: recentTgidsComboBox.currentText
-        color: "white"
-        verticalAlignment: Text.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
+        function refreshProfiles() {
+            var configs = droidstar.configManager().getConfigs()
+            mainProfileCombo.model = configs
+        }
+        
+        Component.onCompleted: refreshProfiles()
+        
+        Connections {
+            target: droidstar.configManager()
+            function onConfigsUpdated() {
+                mainProfileCombo.refreshProfiles()
+            }
+        }
     }
 
-    // Override the popup for the ComboBox
-    popup: Popup {
-        width: parent.width
-        //height: 50 // Adjust height as needed
+    Row {
+        x: 10
+        y: (parent.height / rows + 1) * 4 // Shifted down
+        width: parent.width - 20
+        height: parent.height / rows
+        spacing: 10
+
+        Button {
+            id: favoritesButton
+            text: qsTr("Favorites")
+            width: (parent.width - 20) / 3
+            height: parent.height
+            onClicked: {
+                updateFavoritesModel()
+                favoritesPopup.open()
+            }
+        }
+
+        Button {
+            id: bmButton
+            text: qsTr("BrandMeister")
+            width: (parent.width - 20) / 3
+            height: parent.height
+            onClicked: {
+                bmPopup.open()
+            }
+        }
+
+        Button {
+            id: tgifButton
+            text: qsTr("TGIF")
+            width: (parent.width - 20) / 3
+            height: parent.height
+            onClicked: {
+                tgifPopup.open()
+                droidstar.tgifHandler().getLastHeard()
+            }
+        }
+    }
+
+    function updateFavoritesModel() {
+        favoritesList.model = droidstar.favoritesManager().getFavorites()
+    }
+
+    Popup {
+        id: favoritesPopup
+        width: parent.width * 0.9
+        height: parent.height * 0.8
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#353535"
+            border.color: "steelblue"
+            border.width: 2
+            radius: 5
+        }
 
         Column {
-            width: parent.width
-            spacing: 5
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 10
 
-            Repeater {
-                model: recentTgidsModel
+            Text {
+                text: "Favorites"
+                color: "white"
+                font.bold: true
+                font.pixelSize: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            ListView {
+                id: favoritesList
+                width: parent.width
+                height: parent.height - 100
+                clip: true
+                model: [] // Initial empty model
                 delegate: Item {
                     width: parent.width
-                    height: 30
-                    Text {
-                        text: modelData
-                        width: parent.width
-                        height: parent.height
-                        verticalAlignment: Text.AlignVCenter
-                        color: "white" // Set the text color to white
-                        MouseArea {
-                            anchors.fill: parent
+                    height: 50
+                    
+                    Rectangle {
+                        anchors.fill: parent
+                        color: index % 2 == 0 ? "#454545" : "#353535"
+                        radius: 3
+                    }
+
+                    Row {
+                        anchors.fill: parent
+                        anchors.margins: 5
+                        spacing: 10
+                        
+                        Column {
+                            width: parent.width - 80
+                            anchors.verticalCenter: parent.verticalCenter
+                            Text {
+                                text: modelData.name
+                                color: "white"
+                                font.bold: true
+                                font.pixelSize: 16
+                            }
+                            Text {
+                                text: modelData.mode + ": " + modelData.tgid
+                                color: "lightgrey"
+                                font.pixelSize: 12
+                            }
+                        }
+
+                        Button {
+                            text: "Load"
+                            width: 60
+                            height: 40
+                            anchors.verticalCenter: parent.verticalCenter
                             onClicked: {
-                                _dmrtgidEdit.text = modelData; // Set the selected TGID to the TextField
-                                recentTgidsComboBox.currentIndex = index; // Update ComboBox to show selected item
-                                recentTgidsComboBox.popup.close(); // Close the popup after selection
-                                console.log("droidstar.tgid_text_changed called from onClicked with TGID:", modelData); // Log event
-                                droidstar.tgid_text_changed(dmrtgidEdit.text);  // Notify backend of TGID change
-  
+                                // Load favorite
+                                if (modelData.mode === "DMR") {
+                                    droidstar.set_protocol("DMR")
+                                    droidstar.set_dmrtgid(modelData.tgid)
+                                    _dmrtgidEdit.text = modelData.tgid
+                                } else {
+                                    // Handle other modes if needed
+                                    droidstar.set_protocol(modelData.mode)
+                                    // Set host/group based on mode logic
+                                }
+                                favoritesPopup.close()
                             }
                         }
                     }
                 }
             }
 
-            // Clear button inside the ComboBox popup
-            Button {
-                text: qsTr("Clear")
+            Row {
                 width: parent.width
-                onClicked: clearRecentTgids()
+                spacing: 10
+                
+                Button {
+                    text: "Add Current"
+                    width: (parent.width - 10) / 2
+                    onClicked: {
+                        addFavoritePopup.open()
+                    }
+                }
+                
+                Button {
+                    text: "Close"
+                    width: (parent.width - 10) / 2
+                    onClicked: favoritesPopup.close()
+                }
             }
         }
     }
 
-    onActivated: {
-        _dmrtgidEdit.text = currentText; // Set the selected TGID to the TextField
-        //console.log("droidstar.tgid_text_changed called from onActivated with TGID:", currentText); // Log event
-//droidstar.tgid_text_changed(currentText);  // Notify backend of TGID change
-  
-    }
-}
+    Popup {
+        id: addFavoritePopup
+        width: parent.width * 0.8
+        height: 200
+        anchors.centerIn: parent
+        modal: true
+        background: Rectangle {
+            color: "#353535"
+            border.color: "steelblue"
+            border.width: 2
+            radius: 5
+        }
 
+        Column {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 10
+            
+            Text {
+                text: "Add Favorite"
+                color: "white"
+                font.bold: true
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+            
+            TextField {
+                id: favNameInput
+                placeholderText: "Name"
+                width: parent.width
+            }
+            
+            Row {
+                spacing: 10
+                anchors.horizontalCenter: parent.horizontalCenter
+                Button {
+                    text: "Save"
+                    onClicked: {
+                        var mode = _comboMode.currentText
+                        var tgid = ""
+                        if (mode === "DMR") {
+                            tgid = _dmrtgidEdit.text
+                        }
+                        // Add logic for other modes
+                        
+                        droidstar.favoritesManager().addFavorite(favNameInput.text, tgid, mode)
+                        updateFavoritesModel()
+                        addFavoritePopup.close()
+                        favNameInput.text = ""
+                    }
+                }
+                Button {
+                    text: "Cancel"
+                    onClicked: addFavoritePopup.close()
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: bmPopup
+        width: parent.width * 0.95
+        height: parent.height * 0.9
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#353535"
+            border.color: "steelblue"
+            border.width: 2
+            radius: 5
+        }
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 10
+
+            Text {
+                text: "BrandMeister Tools"
+                color: "white"
+                font.bold: true
+                font.pixelSize: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            TextField {
+                id: bmApiKeyInput
+                placeholderText: "API Key (v2)"
+                width: parent.width
+                echoMode: TextInput.Password
+                onEditingFinished: {
+                    droidstar.brandMeisterHandler().setApiKey(text)
+                }
+            }
+
+            Row {
+                width: parent.width
+                spacing: 10
+                TextField {
+                    id: tgSearchInput
+                    placeholderText: "Search Talkgroup ID/Name"
+                    width: parent.width - searchBtn.width - 10
+                }
+                Button {
+                    id: searchBtn
+                    text: "Search"
+                    onClicked: {
+                        droidstar.brandMeisterHandler().searchTalkgroup(tgSearchInput.text)
+                    }
+                }
+            }
+
+            ListView {
+                id: bmResultsList
+                width: parent.width
+                height: 200
+                clip: true
+                model: [] // Will be updated by signal
+                delegate: Item {
+                    width: parent.width
+                    height: 40
+                    Rectangle {
+                        anchors.fill: parent
+                        color: index % 2 == 0 ? "#454545" : "#353535"
+                    }
+                    Text {
+                        text: modelData.id + " - " + modelData.name // Adjust based on API response structure
+                        color: "white"
+                        anchors.centerIn: parent
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (droidstar.get_mode() === "DMR") {
+                                droidstar.set_dmrtgid(modelData.id)
+                                _dmrtgidEdit.text = modelData.id
+                                bmPopup.close()
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button {
+                text: "Close"
+                anchors.horizontalCenter: parent.horizontalCenter
+                onClicked: bmPopup.close()
+            }
+        }
+        
+        Connections {
+            target: droidstar.brandMeisterHandler()
+            function onTalkgroupSearchResults(results) {
+                // Convert QJsonArray to JS array
+                var jsArray = []
+                for (var i = 0; i < results.length; i++) {
+                    jsArray.push(results[i])
+                }
+                bmResultsList.model = jsArray
+            }
+            function onErrorOccurred(error) {
+                console.log("BM Error: " + error)
+            }
+        }
+    }
+
+    Popup {
+        id: tgifPopup
+        width: parent.width * 0.95
+        height: parent.height * 0.9
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#353535"
+            border.color: "steelblue"
+            border.width: 2
+            radius: 5
+        }
+
+        Column {
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 10
+
+            Text {
+                text: "TGIF Network"
+                color: "white"
+                font.bold: true
+                font.pixelSize: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
+            Button {
+                text: "Refresh Last Heard"
+                anchors.horizontalCenter: parent.horizontalCenter
+                onClicked: droidstar.tgifHandler().getLastHeard()
+            }
+
+            ListView {
+                id: tgifResultsList
+                width: parent.width
+                height: parent.height - 100
+                clip: true
+                model: [] 
+                delegate: Item {
+                    width: parent.width
+                    height: 60
+                    Rectangle {
+                        anchors.fill: parent
+                        color: index % 2 == 0 ? "#454545" : "#353535"
+                    }
+                    Column {
+                        anchors.centerIn: parent
+                        Text {
+                            text: modelData.talkgroup + " - " + modelData.callsign
+                            color: "white"
+                            font.bold: true
+                        }
+                        Text {
+                            text: modelData.name
+                            color: "lightgrey"
+                            font.pixelSize: 12
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (droidstar.get_mode() === "DMR") {
+                                // Assuming TGIF uses DMR TGIDs
+                                droidstar.set_dmrtgid(modelData.talkgroup)
+                                _dmrtgidEdit.text = modelData.talkgroup
+                                tgifPopup.close()
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button {
+                text: "Close"
+                anchors.horizontalCenter: parent.horizontalCenter
+                onClicked: tgifPopup.close()
+            }
+        }
+        
+        Connections {
+            target: droidstar.tgifHandler()
+            function onLastHeardResults(results) {
+                var jsArray = []
+                for (var i = 0; i < results.length; i++) {
+                    jsArray.push(results[i])
+                }
+                tgifResultsList.model = jsArray
+            }
+            function onErrorOccurred(error) {
+                console.log("TGIF Error: " + error)
+            }
+        }
+    }
 
 
     Timer {
@@ -323,7 +703,7 @@ contentItem: Text {
         id: _comboMode
         property bool loaded: false
         x: 5
-        y: 0
+        y: (parent.height / rows + 1) * 1 // Shifted down
         width: (parent.width / 2) - 5
         height: parent.height / rows
         font.pixelSize: parent.height / 40
@@ -352,69 +732,11 @@ contentItem: Text {
             }
         }
     }
-    ComboBox {
-        id: _comboSlot
-        x: (parent.width / 5)
-        y: 0
-        width: (parent.width / 5)
-        height: parent.height / rows
-        font.pixelSize: parent.height / 35
-        model: ["S1", "S2"]
-        currentIndex: 1
-        contentItem: Text {
-            text: _comboSlot.displayText
-            font: _comboSlot.font
-            leftPadding: 10
-            verticalAlignment: Text.AlignVCenter
-            color: _comboSlot.enabled ? "white" : "darkgrey"
-        }
-        onCurrentTextChanged: {
-            droidstar.set_slot(_comboSlot.currentIndex);
-        }
-        visible: false
-    }
-    ComboBox {
-        id: _comboCC
-        x: (parent.width * 2 / 5)
-        y: 0
-        width: (parent.width / 5)
-        height: parent.height / rows
-        font.pixelSize: parent.height / 35
-        model: [
-            "CC0",
-            "CC1",
-            "CC2",
-            "CC3",
-            "CC4",
-            "CC5",
-            "CC6",
-            "CC7",
-            "CC8",
-            "CC9",
-            "CC10",
-            "CC11",
-            "CC12",
-            "CC13",
-            "CC14",
-            "CC15"
-        ]
-        currentIndex: 1
-        contentItem: Text {
-            text: _comboCC.displayText
-            font: _comboCC.font
-            leftPadding: 10
-            verticalAlignment: Text.AlignVCenter
-            color: _comboCC.enabled ? "white" : "darkgrey"
-        }
-        onCurrentTextChanged: {
-            droidstar.set_cc(_comboCC.currentIndex);
-        }
-        visible: false
-    }
+
     Button {
         id: _connectbutton
         x: parent.width / 2
-        y: 0
+        y: (parent.height / rows + 1) * 1 // Shifted down
         width: parent.width / 2
         height: parent.height / rows
         text: qsTr("Connect")
@@ -472,7 +794,7 @@ contentItem: Text {
     ComboBox {
         id: _comboHost
         x: 5
-        y: (parent.height / rows + 1) * 1
+        y: (parent.height / rows + 1) * 2 // Shifted down
         width: (parent.width * 3) / 4 - 5
         height: parent.height / rows
         font.pixelSize: parent.height / 35
@@ -497,7 +819,7 @@ contentItem: Text {
     ComboBox {
         id: _comboModule
         x: (parent.width * 3) / 4
-        y: (parent.height / rows + 1) * 1
+        y: (parent.height / rows + 1) * 2 // Shifted down
         width: (parent.width / 4) - 5
         height: parent.height / rows
         font.pixelSize: parent.height / 35
@@ -545,23 +867,11 @@ contentItem: Text {
             }
         }
     }
-    CheckBox {
-        id: _privateBox
-        x: (parent.width * 3) / 4
-        y: (parent.height / rows + 1) * 1
-        width: (parent.width / 4) - 5
-        height: parent.height / rows
-        text: qsTr("Private")
-        onClicked: {
-            droidstar.set_dmr_pc(privateBox.checked);
-            // console.log("screen size ", parent.width, " x ", parent.height);
-        }
-        visible: false
-    }
+
     Text {
         id: _dtmflabel
         x: 5
-        y: (parent.height / rows + 1) * 3
+        y: (parent.height / rows + 1) * 4 // Shifted down
         width: parent.width / 5
         height: parent.height / rows
         text: qsTr("DTMF")
@@ -573,7 +883,7 @@ contentItem: Text {
     TextField {
         id: _editIAXDTMF
         x: parent.width / 4
-        y: (parent.height / rows + 1) * 3
+        y: (parent.height / rows + 1) * 4 // Shifted down
         width: (parent.width * 3 / 8) - 4
         height: parent.height / rows
         font.pixelSize: parent.height / 35
@@ -583,7 +893,7 @@ contentItem: Text {
     Button {
         id: _dtmfsendbutton
         x: (parent.width * 5 / 8)
-        y: (parent.height / rows + 1) * 3
+        y: (parent.height / rows + 1) * 4 // Shifted down
         width: (parent.width * 3 / 8) - 5
         height: parent.height / rows
         text: qsTr("Send")
@@ -609,7 +919,7 @@ contentItem: Text {
         visible: false
         id: _dmrtgidEdit
         x: parent.width / 5
-        y: (parent.height / rows + 1) * 2
+        y: (parent.height / rows + 1) * 3 // Shifted down
         width: parent.width / 5
         height: parent.height / rows
         font.pixelSize: parent.height / 35
@@ -629,7 +939,7 @@ contentItem: Text {
         visible: false
         id: _comboM17CAN
         x: parent.width / 5
-        y: (parent.height / rows + 1) * 2
+        y: (parent.height / rows + 1) * 3 // Shifted down
         width: parent.width / 5
         height: parent.height / rows
         font.pixelSize: parent.height / 35
@@ -649,7 +959,7 @@ contentItem: Text {
     CheckBox {
         id: _swtxBox
         x: (parent.width * 2 / 5) + 5
-        y: (parent.height / rows + 1) * 2
+        y: (parent.height / rows + 1) * 3 // Shifted down
         width: parent.width / 4
         height: parent.height / rows
         font.pixelSize: parent.height / 40
@@ -661,7 +971,7 @@ contentItem: Text {
     CheckBox {
         id: _swrxBox
         x: (parent.width * 3 / 5) + 5
-        y: (parent.height / rows + 1) * 2
+        y: (parent.height / rows + 1) * 3 // Shifted down
         width: parent.width / 4
         height: parent.height / rows
         font.pixelSize: parent.height / 40
@@ -674,7 +984,7 @@ contentItem: Text {
     CheckBox {
         id: _agcBox
         x: (parent.width * 4 / 5) + 5
-        y: (parent.height / rows + 1) * 2
+        y: (parent.height / rows + 1) * 3 // Shifted down
         width: parent.width / 4
         height: parent.height / rows
         font.pixelSize: parent.height / 40
@@ -684,39 +994,14 @@ contentItem: Text {
         }
     }
 
-    Text {
-        id: micgain_label
-        x: 10
-        y: (parent.height / rows + 1) * 4
-        width: parent.width / 4
-        height: parent.height / rows
-        text: qsTr("Mic")
-        color: "white"
-        font.pixelSize: parent.height / 40
-        verticalAlignment: Text.AlignVCenter
-    }
-    Slider {
-        property double v
-        visible: true
-        id: _slidermicGain
-        x: (parent.width / 4) + 10
-        y: (parent.height / rows + 1) * 4
-        width: (parent.width * 3 / 4) - 20
-        height: parent.height / rows
-        value: 0.1
-        onValueChanged: {
-            v = value * 100
-            droidstar.set_input_volume(value)
-            micgain_label.text = "Mic " + v.toFixed(1)
-        }
-    }
+
 
 
 
     Text {
         id: _label1
         x: 10
-        y: (parent.height / rows + 1) * 5
+        y: (parent.height / rows + 1) * 6 // Shifted down
         width: parent.width / 3
         height: parent.height / rows
         text: qsTr("MYCALL")

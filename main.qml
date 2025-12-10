@@ -62,7 +62,7 @@ ApplicationWindow {
     source: "fontawesome-webfont.ttf"  // Update the path to your Font Awesome TTF file
 }
 
-	TabBar {
+    footer: TabBar {
 		id: bar
 		width: parent.width
 		currentIndex: swiper.currentIndex
@@ -148,9 +148,9 @@ ApplicationWindow {
 	SwipeView {
 		id: swiper
 		width: parent.width
-		height: parent.height - 50
+		height: parent.height // SwipeView now takes full height (minus footer)
 		x: 0
-		y: 50
+		y: 0
 		currentIndex: bar.currentIndex
 		interactive: false
 
@@ -267,13 +267,13 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_ref_host());
 				mainTab.comboModule.visible = true;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.0;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.0;
 				mainTab.lastHeard.visible = false;
 				mainTab.firstRowData.visible = false;
 				mainTab.secondRowData.visible = false;
@@ -286,13 +286,13 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_dcs_host());
 				mainTab.comboModule.visible = true;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.0;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.0;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -309,13 +309,13 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_xrf_host());
 				mainTab.comboModule.visible = true;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.0;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.0;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -330,13 +330,13 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_ysf_host());
 				mainTab.comboModule.visible = false;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -351,13 +351,13 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_fcs_host());
 				mainTab.comboModule.visible = false;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -372,14 +372,14 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_dmr_host());
 				mainTab.comboModule.visible = false;
-				mainTab.comboSlot.visible = true;
-				mainTab.comboCC.visible = true;
+				settingsTab.comboSlot.visible = true;
+				settingsTab.comboCC.visible = true;
 				mainTab.element3.text = "TGID";
 				mainTab.element3.visible = true;
 				mainTab.dmrtgidEdit.visible = true;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = true;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = true;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = true;
 				mainTab.recentTgidsComboBox.visible = true;
 				mainTab.lastHeard.visible = true;
@@ -394,14 +394,14 @@ ApplicationWindow {
 				mainTab.dtmfsendbutton.visible = false;
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_p25_host());
 				mainTab.comboModule.visible = false;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.text = "TGID";
 				mainTab.element3.visible = true;
 				mainTab.dmrtgidEdit.visible = true;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.lastHeard.visible = false;
 				mainTab.firstRowData.visible = false;
 				mainTab.secondRowData.visible = false;
@@ -421,8 +421,8 @@ ApplicationWindow {
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -438,14 +438,14 @@ ApplicationWindow {
 				mainTab.comboHost.currentIndex = mainTab.comboHost.find(droidstar.get_m17_host());
 				mainTab.comboModule.currentIndex = mainTab.comboModule.find(droidstar.get_module());
 				mainTab.comboModule.visible = true;
-				mainTab.comboSlot.visible = false;
-				mainTab.comboCC.visible = false;
+				settingsTab.comboSlot.visible = false;
+				settingsTab.comboCC.visible = false;
 				mainTab.element3.text = "CAN";
 				mainTab.element3.visible = true;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = true;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -465,8 +465,8 @@ ApplicationWindow {
 				mainTab.element3.visible = false;
 				mainTab.dmrtgidEdit.visible = false;
 				mainTab.comboM17CAN.visible = false;
-				mainTab.privateBox.visible = false;
-				mainTab.sliderMicGain.value = 0.5;
+				settingsTab.privateBox.visible = false;
+				settingsTab.sliderMicGain.value = 0.5;
 				mainTab.recentTgLabel.visible = false;
 				mainTab.recentTgidsComboBox.visible = false;
 				mainTab.lastHeard.visible = false;
@@ -597,11 +597,11 @@ ApplicationWindow {
 				mainTab.data5.text = "";
 				mainTab.data6.text = "";
 				mainTab.netstatus.text = "Not connected";
-				mainTab.sliderMicGain.enabled = true;
+				settingsTab.sliderMicGain.enabled = true;
             }
 			if(c === 1){
 				mainTab.connectbutton.text = "Connecting";
-				mainTab.sliderMicGain.enabled = false;
+				settingsTab.sliderMicGain.enabled = false;
 				mainTab.comboMode.enabled = false;
 				mainTab.comboHost.enabled = false;
 				if(mainTab.comboMode.currentText != "REF"){
@@ -611,7 +611,7 @@ ApplicationWindow {
             }
 			if(c === 2){
 				mainTab.connectbutton.text = "Disconnect";
-				mainTab.sliderMicGain.enabled = true;
+				settingsTab.sliderMicGain.enabled = true;
 				mainTab.comboMode.enabled = false;
 				mainTab.comboHost.enabled = false;
 				//droidstar.fetchFirstNameFromDMR(); // Fetch first name API

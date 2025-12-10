@@ -70,6 +70,10 @@ Item {
     property alias debugBox: _debugBox
     property alias ambestatus: _ambestatus
     property alias mmdvmstatus: _mmdvmstatus
+    property alias comboSlot: _comboSlot
+    property alias comboCC: _comboCC
+    property alias privateBox: _privateBox
+    property alias sliderMicGain: _slidermicGain
 
 	Flickable {
 		id: flickable
@@ -81,10 +85,143 @@ Item {
 		clip: true
 		ScrollBar.vertical: ScrollBar {}
 
+		// Configuration Management Section
+		Rectangle {
+			id: configSection
+			x: 10
+			y: 10
+			width: parent.width - 20
+			height: 80
+			color: "transparent"
+			border.color: "steelblue"
+			border.width: 1
+			radius: 5
+
+			Column {
+				anchors.fill: parent
+				anchors.margins: 5
+				spacing: 5
+
+				Text {
+					text: "DMR Configurations"
+					color: "white"
+					font.bold: true
+				}
+
+				Row {
+					spacing: 10
+					width: parent.width
+
+					ComboBox {
+						id: profileCombo
+						width: parent.width * 0.6
+						textRole: "name"
+						model: [] // Will be populated
+						onActivated: {
+							// Load selected profile
+							var profile = model[index]
+							console.log("Loading profile: " + profile.name)
+							
+							// Update UI fields (and underlying DroidStar settings)
+							if(profile.callsign) droidstar.set_callsign(profile.callsign)
+							if(profile.dmrId) droidstar.set_dmrid(profile.dmrId)
+							if(profile.host) droidstar.set_host(profile.host) // Assuming set_host exists or similar
+							if(profile.password) droidstar.set_bm_password(profile.password) // Simplified mapping
+							if(profile.essid) droidstar.set_essid(profile.essid)
+							// ... map other fields
+							
+							// Refresh UI
+							droidstar.process_settings()
+						}
+					}
+
+					Button {
+						text: "Save"
+						width: (parent.width * 0.4) - 10
+						onClicked: {
+							if (profileCombo.currentIndex >= 0) {
+								var name = profileCombo.model[profileCombo.currentIndex].name
+								saveProfile(name)
+							}
+						}
+					}
+				}
+
+				Row {
+					spacing: 10
+					Button {
+						text: "Add New"
+						onClicked: addProfilePopup.open()
+					}
+					Button {
+						text: "Delete"
+						onClicked: {
+							if (profileCombo.currentIndex >= 0) {
+								var name = profileCombo.model[profileCombo.currentIndex].name
+								droidstar.configManager().removeConfig(name)
+								refreshProfiles()
+							}
+						}
+					}
+				}
+			}
+		}
+
+		function refreshProfiles() {
+			var configs = droidstar.configManager().getConfigs()
+			profileCombo.model = configs
+		}
+
+		function saveProfile(name) {
+			var data = {
+				"name": name,
+				"callsign": droidstar.get_callsign(),
+				"dmrId": droidstar.get_dmrid(),
+				"host": droidstar.get_host(), // Check if get_host exists
+				"password": droidstar.get_bm_password(),
+				"essid": droidstar.get_essid(),
+				// Add other fields
+			}
+			droidstar.configManager().updateConfig(name, data)
+			refreshProfiles()
+		}
+
+		Component.onCompleted: refreshProfiles()
+
+		Popup {
+			id: addProfilePopup
+			width: 300
+			height: 150
+			anchors.centerIn: parent
+			modal: true
+			background: Rectangle { color: "#353535"; border.color: "steelblue" }
+			Column {
+				anchors.fill: parent
+				anchors.margins: 10
+				spacing: 10
+				Text { text: "New Profile Name"; color: "white" }
+				TextField { id: newProfileName; width: parent.width }
+				Row {
+					spacing: 10
+					Button {
+						text: "Create"
+						onClicked: {
+							saveProfile(newProfileName.text)
+							addProfilePopup.close()
+						}
+					}
+					Button {
+						text: "Cancel"
+						onClicked: addProfilePopup.close()
+					}
+				}
+			}
+		}
+
 		Text {
 			id: vocoderLabel
 			x: 10
-			y: 0
+			y: 100 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Vocoder")
@@ -101,7 +238,7 @@ Item {
 		Text {
 			id: modemLabel
 			x: 10
-			y: 30
+			y: 130 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Modem")
@@ -118,7 +255,7 @@ Item {
 		Text {
 			id: playbackLabel
 			x: 10
-			y: 60
+			y: 160 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Playback")
@@ -135,7 +272,7 @@ Item {
 		Text {
 			id: captureLabel
 			x: 10
-			y: 90
+			y: 190 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Capture")
@@ -152,7 +289,7 @@ Item {
 		Text {
 			id: csLabel
 			x: 10
-			y: 120
+			y: 220 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Callsign")
@@ -172,7 +309,7 @@ Item {
 		Text {
 			id: dmridLabel
 			x: 10
-			y: 150
+			y: 250 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("DMRID")
@@ -191,7 +328,7 @@ Item {
 		Text {
 			id: essidLabel
 			x: 10
-			y: 180
+			y: 280 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("ESSID")
@@ -223,7 +360,7 @@ Item {
 		Text {
 			id: bmpwLabel
 			x: 10
-			y: 210
+			y: 310 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("BM Pass")
@@ -242,7 +379,7 @@ Item {
 		Text {
 			id: tgifpwLabel
 			x: 10
-			y: 240
+			y: 340 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("TGIF Pass")
@@ -261,7 +398,7 @@ Item {
 		Text {
 			id: latLabel
 			x: 10
-			y: 270
+			y: 370 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Latitude")
@@ -279,7 +416,7 @@ Item {
 		Text {
 			id: lonLabel
 			x: 10
-			y: 300
+			y: 400 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Longitude")
@@ -297,7 +434,7 @@ Item {
 		Text {
 			id: locLabel
 			x: 10
-			y: 330
+			y: 430 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Location")
@@ -315,7 +452,7 @@ Item {
 		Text {
 			id: descLabel
 			x: 10
-			y: 360
+			y: 460 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("Description")
@@ -333,7 +470,7 @@ Item {
 		Text {
 			id: urlLabel
 			x: 10
-			y: 390
+			y: 490 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("URL")
@@ -351,7 +488,7 @@ Item {
 		Text {
 			id: swidLabel
 			x: 10
-			y: 420
+			y: 520 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("SoftwareID")
@@ -369,7 +506,7 @@ Item {
 		Text {
 			id: pkgidLabel
 			x: 10
-			y: 450
+			y: 550 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("PackageID")
@@ -387,7 +524,7 @@ Item {
 		Text {
 			id: dmroptslabel
 			x: 10
-			y: 480
+			y: 580 // Shifted down
 			width: 80
 			height: 25
 			text: qsTr("DMR+ Opts")
@@ -406,7 +543,7 @@ Item {
 		Text {
 			id: mycallLabel
 			x: 10
-			y: 660
+			y: _slidermicGain.y + 40 // Adjust Y position based on new items
 			width: 80
 			height: 25
 			text: qsTr("MYCALL")

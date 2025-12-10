@@ -36,6 +36,10 @@ SOURCES += \
         CRCenc.cpp \
         vuidupdater.cpp \
         LogHandler.cpp \
+        FavoritesManager.cpp \
+        BrandMeisterHandler.cpp \
+        ConfigManager.cpp \
+        TGIFHandler.cpp \
        Golay24128.cpp \
         M17Convolution.cpp \
         SHA256.cpp \
@@ -107,6 +111,10 @@ HEADERS += \
 	DMRDefines.h \
 	vuidupdater.h \
 	LogHandler.h \
+	FavoritesManager.h \
+	BrandMeisterHandler.h \
+	ConfigManager.h \
+	TGIFHandler.h \
      Golay24128.h \
 	M17Convolution.h \
 	M17Defines.h \
